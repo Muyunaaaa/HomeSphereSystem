@@ -1,0 +1,8 @@
+Manufacturer{manufacturerId=1, name='AirConditionerManufacturer'}
+Room{roomId=1, name='客厅', area=60.0}
+AirConditioner{Device{deviceId=1205, name='客厅空调', isOnline=false, powerStatus=false}, currentTemp=0.0, targetTemp=0.0}
+AirConditioner{Device{deviceId=2929, name='主卧空调', isOnline=false, powerStatus=false}, currentTemp=0.0, targetTemp=0.0}
+Manufacturer{manufacturerId=1, name='AirConditionerManufacturer'}
+Room{roomId=1, name='客厅', area=60.0}
+AirConditioner{Device{deviceId=1205, name='客厅空调', isOnline=false, powerStatus=false}, currentTemp=0.0, targetTemp=0.0}
+AirConditioner{Device{deviceId=2929, name='主卧空调', isOnline=false, powerStatus=false}, currentTemp=0.0, targetTemp=0.0}
