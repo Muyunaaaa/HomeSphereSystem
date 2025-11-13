@@ -130,26 +130,14 @@ java -cp out test.ioTest
 2. 新建分支，提交你的改动
 3. 发起 Pull Request，描述你的改动与测试步骤
 
-## 屏幕截图
-
-作者在 `report.md` 中包含了许多演示截图（登录、主界面、面板操作等）。你可以将这些截图或更精炼的演示图放入仓库的 `docs/` 或 `screenshots/` 目录，并在本 README 中引用。
 
 ## 版权与许可
 
-当前仓库没有在源代码中包含明确的 OSS 许可证声明（请在发布前选择合适的许可证）。建议使用 MIT 许可：
+本仓库采用 MIT 许可证（MIT License）。你可以在仓库根目录查看完整许可文本：`LICENSE`。
 
-```
-MIT License (recommended)
-```
+简要说明（中文）：
+本软件以 "按原样" 提供，不附带任何明示或暗示的保证。版权声明与许可条款详见仓库根目录的 `LICENSE` 文件。
 
-如果你希望，我可以直接为仓库添加一个 `LICENSE` 文件并把 README 中的许可字段更新为明确的许可证。
-
+Short summary (English):
+This project is licensed under the MIT License — see the `LICENSE` file in the repository root for details.
 ---
-
-如果你愿意，我可以接下来：
-
-- 把 README 的中英文版本分离为 `README.md`（中文主文档）和 `README_EN.md`（英文版）；
-- 在仓库根添加 `LICENSE`（例如 MIT）；
-- 将演示截图统一收集到 `docs/screenshots/` 并在 README 中引用它们。
-
-请选择要我继续做的下一步（例如：添加 LICENSE、生成 README_EN.md 或把截图整理到 docs/）。
