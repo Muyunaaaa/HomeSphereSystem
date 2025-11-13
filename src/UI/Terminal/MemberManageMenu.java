@@ -35,7 +35,7 @@ public class MemberManageMenu extends Menu {
                     if(u.getUserId() != newUserId) break;
                     newUserId++;
                 }
-                User newUser = new User(newUserId,username,password,username,email);
+                User newUser = new User(newUserId,username,password,email,false);
                 boolean success = memberManageService.addMember(homeSphereSystem,newUser);
                 if (success) {
                     System.out.println("用户添加成功！");

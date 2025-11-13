@@ -77,6 +77,10 @@ public class AutomationScene {
      */
     public void removeAction(DeviceAction action) { actions.remove(action); }
 
+    public void setActions(List<DeviceAction> actions) { this.actions = actions; }
+    public void setSceneId(int sceneId) { this.sceneId = sceneId; }
+    public void setName(String name) { this.name = name; }
+    public void setDescription(String description) { this.description = description; }
 
     /**
      * 手动触发场景

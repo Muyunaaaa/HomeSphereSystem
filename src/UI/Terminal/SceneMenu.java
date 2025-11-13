@@ -85,7 +85,7 @@ public class SceneMenu extends Menu {
                         System.out.println("场景ID无效，请重新输入。");
                     } else {
                         sceneManagerService.triggerScene(sceneToTrigger);
-                        System.out.print("Manuallt triggering scene: " + sceneToTrigger.getName());
+                        System.out.println("Manuallt triggering scene: " + sceneToTrigger.getName());
                         for (DeviceAction da : sceneToTrigger.getActions()) {
                             System.out.println(da.getDevice().getDeviceName() + " - " + da.getCommand());
                         }

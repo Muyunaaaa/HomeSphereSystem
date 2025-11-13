@@ -36,7 +36,10 @@ public class EnergyReportingManagerService {
         return true;
     }
 
-    public boolean lookupEnergyReporting(HomeSphereSystem homeSphereSystem, Date startDate,Date endDate) {
+    public String lookupEnergyReporting(HomeSphereSystem homeSphereSystem, Date startDate,Date endDate) {
+        if(homeSphereSystem.displayEnergyReportings(startDate, endDate) == null){
+            throw new IllegalArgumentException("请输入有效日期，且保证开始日期早于结束日期");
+        }
         return homeSphereSystem.displayEnergyReportings(startDate, endDate);
     }
 }

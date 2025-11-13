@@ -83,6 +83,10 @@ public abstract class Device{
         }
         this.runningLogs.add(log);
     }
+
+    public void setDeviceId(int deviceId) { this.deviceId = deviceId; }
+    public void setDeviceName(String deviceName) { this.deviceName = deviceName; }
+    public void setOnline(boolean online) { isOnline = online; }
     /**
      * 获取设备运行日志列表
      * @return 运行日志列表

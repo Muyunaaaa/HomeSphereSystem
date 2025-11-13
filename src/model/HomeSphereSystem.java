@@ -3,7 +3,9 @@ package model;
 import exception.InvalidUserException;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 智能家居系统主类，采用单例模式
@@ -26,9 +28,36 @@ public class HomeSphereSystem {
     private Household household;
     /** 当前已登录的用户，未登录时为 null */
     private User currentUser;
+
+    private List<Manufacturer> manufacturers = new ArrayList<Manufacturer>();;
     /** 单例实例 */
     private volatile static HomeSphereSystem instance;
 
+
+    public List<Manufacturer> getManufacturers() {
+        return manufacturers;
+    }
+
+    public void setManufacturers(List<Manufacturer> manufacturers) {
+        this.manufacturers = manufacturers;
+    }
+
+    public void addManufacturer(Manufacturer manufacturer) {
+        this.manufacturers.add(manufacturer);
+    }
+
+    public void removeManufacturer(Manufacturer manufacturer) {
+        this.manufacturers.remove(manufacturer);
+    }
+
+    public Manufacturer findManufacturerById(int id) {
+        for (Manufacturer m : manufacturers) {
+            if (m.getManufacturerId() == id) {
+                return m;
+            }
+        }
+        return null;
+    }
 
     /**
      * 构造函数，初始化系统状态。
@@ -92,7 +121,7 @@ public class HomeSphereSystem {
         try{
             if (household == null) return false;
             for (User u : household.getUsers()) {
-                if (u.getLoginName() != null && u.getLoginName().equals(loginName)
+                if (u.getUserName() != null && u.getUserName().equals(loginName)
                         && u.getLoginPassword() != null && u.getLoginPassword().equals(loginPassword)) {
                     currentUser = u;
                     return true;
@@ -128,22 +157,22 @@ public class HomeSphereSystem {
      * @return 新创建的 User 对象
      * @throws IllegalArgumentException 如果 loginName 已存在或 household 为 null
      */
-    public User register(String loginName, String loginPassword, String userName, String phoneNumber) {
-        if (household == null) throw new IllegalArgumentException("household not found");
-        for (User u : household.getUsers()) {
-            if (u.getLoginName() != null && u.getLoginName().equals(loginName)) {
-                throw new IllegalArgumentException("loginName already exists");
-            }
-        }
-        int targetid = 1;
-        for (User u : household.getUsers()) {
-            if(u.getUserId() != targetid) break;
-            targetid++;
-        }
-        User u = new User(targetid,loginName, loginPassword, userName, phoneNumber);
-        household.getUsers().add(u);
-        return u;
-    }
+//    public User register(String loginName, String loginPassword, String userName, String phoneNumber) {
+//        if (household == null) throw new IllegalArgumentException("household not found");
+//        for (User u : household.getUsers()) {
+//            if (u.getUserName() != null && u.getUserName().equals(loginName)) {
+//                throw new IllegalArgumentException("loginName already exists");
+//            }
+//        }
+//        int targetid = 1;
+//        for (User u : household.getUsers()) {
+//            if(u.getUserId() != targetid) break;
+//            targetid++;
+//        }
+//        User u = new User(targetid,loginName, loginPassword, userName, phoneNumber);
+//        household.getUsers().add(u);
+//        return u;
+//    }
 
     /**
      * 获取当前已登录用户。
@@ -172,7 +201,7 @@ public class HomeSphereSystem {
         for (User u : household.getUsers()) {
             StringBuilder sb = new StringBuilder();
             sb.append("ID: ").append(u.getUserId()).append("\n");
-            sb.append("用户名: ").append(u.getLoginName()).append("\n");
+            sb.append("用户名: ").append(u.getUserName()).append("\n");
             sb.append("邮箱: ").append(u.getemail()).append("\n");
             sb.append("管理员: ").append(u.isAdmin() ? "是" : "否").append("\n");
             sb.append("--------------------");
@@ -260,19 +289,19 @@ public class HomeSphereSystem {
      * @param endTime 报告结束时间（包含）
      * @throws IllegalArgumentException 如果 household 为 null
      */
-    public boolean displayEnergyReportings(Date startTime, Date endTime) {
+    public String displayEnergyReportings(Date startTime, Date endTime) {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         if (household == null) throw new IllegalArgumentException("household not found");
         if (startTime.after(endTime)) {
             System.out.println("开始时间不能晚于结束时间");
-            return false;
+            return null;
         }
         System.out.println("=== 能耗报告 ===");
         System.out.println("时间范围: " + dateFormat.format(startTime) + " 至 " + dateFormat.format(endTime));
         System.out.println(" ");
         double totalEnergy = 0.0;
+        StringBuilder sb = new StringBuilder();
         for(Room r : household.getRooms()) {
-            StringBuilder sb = new StringBuilder();
             sb.append("房间: ").append(r.getName()).append("\n");
             for (Device d : r.getDevices()) {
                 if(d instanceof AirConditioner || d instanceof LightBulb){
@@ -281,11 +310,11 @@ public class HomeSphereSystem {
                     sb.append(((EnergyReporting) d).getReport(startTime, endTime)).append(" kWh").append("\n");
                 }
             }
-            System.out.println(sb.toString());
         }
-        System.out.println("总能耗: " + totalEnergy + " kWh");
-        System.out.println("");
-        return true;
+        sb.append("总能耗: " + totalEnergy + " kWh");
+        sb.append("\n");
+        System.out.println(sb.toString());
+        return sb.toString();
     }
 
     /**

@@ -1,5 +1,6 @@
 package IO;
 
+import exception.FileReaderException;
 import model.*;
 import service.FileService;
 import util.GetFieldIncludingSuper;
@@ -7,7 +8,6 @@ import util.splitTopLevelCommas;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,24 +109,14 @@ public class OutputToDat {
             }
 
             if (clazz.getSimpleName().equals("User")) {
-                if (fieldName.equals("username")) {
-                    Field field = GetFieldIncludingSuper.getFieldIncludingSuper(clazz, "loginName");
-                    Class<?> type = field.getType();
-                    if (type == String.class) {
-                        if ((valueStr.startsWith("'") && valueStr.endsWith("'")) ||
-                                (valueStr.startsWith("\"") && valueStr.endsWith("\""))) {
-                            valueStr = valueStr.substring(1, valueStr.length() - 1);
-                        }
-                    }
-                    field.set(obj, valueStr);
-                    continue;
-                } else if (fieldName.equals("isAdmin")) {
+                if (fieldName.equals("isAdmin")) {
                     // 如果是管理员，则设置Household的admin字段
-                    if(Boolean.parseBoolean(valueStr)) {
-                        FileService fileService = new FileService(filePath);
-                        Household household = ((Household) fileService.getObjectFromFile(Household.class, 1));
+                    if (Boolean.parseBoolean(valueStr)) {
+                        Household household = HomeSphereSystem.getInstance().getHousehold();
                         if (household != null) {
                             household.setAdmin((User) obj);
+                        } else {
+                            throw new FileReaderException("Household未找到，请保证Household对象在User对象之前被加载");
                         }
                     }
                 }
@@ -136,8 +126,16 @@ public class OutputToDat {
                 if (fieldName.equals("deviceId")) {
                     Field field = GetFieldIncludingSuper.getFieldIncludingSuper(clazz, "device");
                     FileService fileService = new FileService(filePath);
-                    Device device = (Device) fileService.getObjectFromFile(Device.class, Integer.parseInt(valueStr));
-                    if (device != null) field.set(obj, device);
+//                    Device device = (Device) fileService.getObjectFromFile(Device.class, Integer.parseInt(valueStr));
+                    //这里这么写也不科学，不应该直接读取内存中的对象，但为了保证数据一致性，只能这样做
+                    //如果后续我们能够保证每次修改某个对象的属性时，都会同步更新文件中的数据，那么就可以避免这种不科学的做法
+                    //但是题目要求我们从文件中加载对象，因此只能这样做
+                    Device device = HomeSphereSystem.getInstance().getHousehold().findDeviceById(Integer.parseInt(valueStr));
+                    if (device != null) {
+                        field.set(obj, device);
+                    } else {
+                        throw new FileReaderException("Device未找到，请保证Device对象在DeviceAction对象之前被加载或文件中的Device ID正确");
+                    }
                     continue;
                 }
             }
@@ -146,7 +144,7 @@ public class OutputToDat {
                 if (fieldName.equals("manufacturerId")) {
                     Field field = GetFieldIncludingSuper.getFieldIncludingSuper(clazz, "manufacturer");
                     FileService fileService = new FileService(filePath);
-                    Manufacturer manufacturer = (Manufacturer) fileService.getObjectFromFile(Manufacturer.class, Integer.parseInt(valueStr));
+                    Manufacturer manufacturer = HomeSphereSystem.getInstance().findManufacturerById(Integer.parseInt(valueStr));
                     if (manufacturer != null) field.set(obj, manufacturer);
                     continue;
                 } else if (fieldName.equals("name")) {
@@ -170,7 +168,12 @@ public class OutputToDat {
 //                    }
                     // 其实下面的做法是不合理的，不应该在具体读取对象时就修改系统状态，但为了保证数据一致性，只能这样做
                     // 前提是Household已经被加载，即文件中Household对象在Room和Device对象之前
-                    HomeSphereSystem.getInstance().getHousehold().findRoomById(Integer.parseInt(valueStr)).addDevice((Device) obj);
+                    Room targetRoom = HomeSphereSystem.getInstance().getHousehold().findRoomById(Integer.parseInt(valueStr));
+                    if (targetRoom != null) {
+                        targetRoom.addDevice((Device) obj);
+                    } else {
+                        throw new FileReaderException("Room未找到，请保证Room对象在Device对象之前被加载或文件中的Room ID正确");
+                    }
                     continue;
                 }
             }

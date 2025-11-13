@@ -171,4 +171,13 @@ public class SceneManagerService {
     public boolean listScenes(HomeSphereSystem homeSphereSystem) {
         return homeSphereSystem.displayAutoScenes();
     }
+
+    public boolean removeSceneById(HomeSphereSystem homeSphereSystem, int id) {
+        AutomationScene scene = homeSphereSystem.getHousehold().findAutoSceneById(id);
+        if (homeSphereSystem == null || scene == null) {
+            throw new IllegalArgumentException("homeSphereSystem or scene is null");
+        }
+        homeSphereSystem.getHousehold().getAutoScenes().remove(scene);
+        return true;
+    }
 }

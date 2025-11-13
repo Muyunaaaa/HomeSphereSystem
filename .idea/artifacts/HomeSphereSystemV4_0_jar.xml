@@ -1,0 +1,10 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="HomeSphereSystemV4.0:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/HomeSphereSystemV4_0_jar</output-path>
+    <root id="archive" name="operation5.jar">
+      <element id="module-output" name="operation5" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/../operation4/实验4附件/实验4附件/dom4j-2.2.0.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/../operation3/实验3附件/实验3附件/fastjson2-2.0.59.jar" path-in-jar="/" />
+    </root>
+  </artifact>
+</component>

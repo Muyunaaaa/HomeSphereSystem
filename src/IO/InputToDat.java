@@ -21,7 +21,7 @@ public class InputToDat {
     }
 
     //接受一个字符串数据和文件名，将数据保存为.dat文件
-    public void saveDatFile(Object obj) {
+    public void saveObjToDatFile(Object obj) {
         try {
             // 1. 确保目录存在
             File file = new File(filePath);
@@ -31,7 +31,7 @@ public class InputToDat {
             }
 
             // 2. 将对象转换为字符串
-            String data = convertObjToString(obj, obj.getClass());
+            String data = convertObjToString(obj);
 
             // 3. 写入文件（追加模式）
             try (BufferedWriter bw = new BufferedWriter(new FileWriter(file, true))) {
@@ -44,17 +44,20 @@ public class InputToDat {
         }
     }
 
+
     //接受一个Object对象，将其转换为格式要求的字符串
-    public String convertObjToString(Object obj,Class<?> clazz) {
+    public String convertObjToString(Object obj) {
         if(obj == null) {
             throw new NullPointerException("Object is null");
         }
-        if(clazz == null) {
-            throw new NullPointerException("Class type is null");
-        }
-        if(obj.getClass() != clazz){
-            throw new IllegalArgumentException("Object type does not match the specified class type");
-        }
-        return obj.toString();
+
+        if(obj instanceof Household ||
+                obj instanceof Room ||
+                obj instanceof User ||
+                obj instanceof Manufacturer ||
+                obj instanceof Device ||
+                obj instanceof AutomationScene
+        ) {return obj.toString();}
+            throw new IllegalArgumentException("Unsupported object type for saving to .dat file");
     }
 }

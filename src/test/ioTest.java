@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ioTest {
-    private static InputToDat inputToDat = new InputToDat("src/data/household.dat");
+    private static InputToDat inputToDat = new InputToDat("src/data/input.dat");
     private static OutputToDat outputToDat = new OutputToDat("src/data/household.dat");
     public static void main(String[] args) {
         //testInput();
@@ -21,10 +21,9 @@ public class ioTest {
     public static void testOutput(){
         try {
             List<String> data = outputToDat.readDatFile();
-            for(String line : data){
-                Object target = outputToDat.convertDatToObject(line);
-                System.out.println(target.toString());
-            }
+            String line = data.get(0);
+            Object target = outputToDat.convertDatToObject(line);
+            System.out.println(target.toString());
         }catch (Exception e){
             e.printStackTrace();
         }
@@ -48,7 +47,7 @@ public class ioTest {
             objectsToSave.add(airConditioner);
             objectsToSave.add(masterAC);
             for (Object obj : objectsToSave) {
-                inputToDat.saveDatFile(obj);
+                inputToDat.saveObjToDatFile(obj);
             }
         } catch (Exception e) {
             e.printStackTrace();

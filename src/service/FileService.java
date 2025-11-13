@@ -4,8 +4,7 @@ import IO.InputToDat;
 import IO.OutputToDat;
 import model.*;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,31 +19,65 @@ public class FileService {
         this.outputToDat = new OutputToDat(filePath);
     }
 
-    //将文件中的所有对象加载到内存中
+    //将文件中的所有对象按照依赖关系顺序加载到内存中
     public void loadAllObjects() {
         try {
             var dataLines = outputToDat.readDatFile();
+
+            // 分类存储每一行
+            Map<String, List<String>> categorizedData = new HashMap<>();
             for (String line : dataLines) {
-                Object obj = outputToDat.convertDatToObject(line);
-                if(obj instanceof Household) {
-                    HomeSphereSystem.getInstance().setHousehold((Household) obj);
-                }else if(obj instanceof Room) {
-                    HomeSphereSystem.getInstance().getHousehold().addRoom((Room) obj);
-                }else if(obj instanceof User){
-                    HomeSphereSystem.getInstance().getHousehold().addUser((User) obj);
-                }else if(obj instanceof AutomationScene) {
-                    HomeSphereSystem.getInstance().getHousehold().addAutoScene((AutomationScene) obj);
+                Pattern classNamePattern = Pattern.compile("^([A-Za-z_][A-Za-z0-9_]*)\\{");
+                Matcher matcher = classNamePattern.matcher(line);
+                if (matcher.find()) {
+                    String className = matcher.group(1);
+                    categorizedData.computeIfAbsent(className, k -> new ArrayList<>()).add(line);
                 }
-                System.out.println(obj.toString());
             }
+
+            // 定义加载顺序
+            String[] creationOrder = {
+                    "Household",
+                    "Room",
+                    "User",
+                    "Manufacturer",
+                    "AirConditioner", "BathroomScale", "LightBulb", "SmartLock",
+                    "AutomationScene"
+            };
+
+            // 按顺序加载
+            for (String className : creationOrder) {
+                List<String> lines = categorizedData.get(className);
+                if (lines == null) continue;
+
+                for (String line : lines) {
+                    Object obj = outputToDat.convertDatToObject(line);
+
+                    if (obj instanceof Household) {
+                        HomeSphereSystem.getInstance().setHousehold((Household) obj);
+                    } else if (obj instanceof Room) {
+                        HomeSphereSystem.getInstance().getHousehold().addRoom((Room) obj);
+                    } else if (obj instanceof User) {
+                        HomeSphereSystem.getInstance().getHousehold().addUser((User) obj);
+                    } else if (obj instanceof AutomationScene) {
+                        HomeSphereSystem.getInstance().getHousehold().addAutoScene((AutomationScene) obj);
+                    } else if (obj instanceof Manufacturer) {
+                        HomeSphereSystem.getInstance().addManufacturer((Manufacturer) obj);
+                    }
+
+                    System.out.println("Loaded: " + obj);
+                }
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
+
     //将对象写入
     public void writeObjectToFile(Object obj, String filePath) {
-        inputToDat.saveDatFile(obj);
+        inputToDat.saveObjToDatFile(obj);
     }
 
     //将对象删除
